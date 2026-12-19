@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18"><title>NFT TRADE — Telegram Mini App Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#253550;--muted:#91a2bd;--blue:#3987ff;--cyan:#39d6d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#142a4a 0,transparent 35%),var(--bg);color:#f4f7ff;font:15px system-ui,Arial,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:24px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.logo{font-weight:900;letter-spacing:1px;font-size:22px}.logo span{color:var(--cyan)}.tag{font-size:11px;color:#b9c9e4;border:1px solid var(--line);padding:6px 9px;border-radius:20px}
+.hero{padding:25px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#142b4b,#111a2b 65%);margin-bottom:18px}
+h1{font-size:clamp(26px,5vw,40px);margin:0 0 8px}.sub{color:var(--muted);margin:0;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.card,.panel{background:rgba(17,26,43,.96);border:1px solid var(--line);border-radius:18px;padding:17px}
+.metric{font-size:25px;font-weight:800;margin-top:8px}.muted{color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#b7c5dc;font-size:13px;margin:12px 0 6px}
+input,select{width:100%;background:#0b1322;border:1px solid #2a3b58;border-radius:11px;padding:12px;color:#fff;font:inherit;outline:none}
+button{border:0;border-radius:11px;background:linear-gradient(90deg,var(--blue),#5969ff);color:white;padding:12px 15px;font-weight:750;cursor:pointer;margin-top:13px;width:100%}
+button.secondary{background:#1a2942;border:1px solid #304565}button:active{transform:scale(.99)}
+.notice{background:#182943;border:1px solid #355174;padding:12px;border-radius:12px;color:#c8d7ed;font-size:12px;line-height:1.45;margin-top:14px}
+.trade{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.trade:last-child{border:0}
+.pill{font-size:11px;color:#8ce9d9;background:#123b3b;padding:5px 8px;border-radius:20px;white-space:nowrap}
+#toast{margin-top:10px;color:var(--cyan);font-size:13px;min-height:18px}
+footer{color:#71839f;text-align:center;font-size:12px;margin-top:24px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="logo">◆ NFT <span>TRADE</span></div><div class="tag">DEMO • ТОЛЬКО ВИРТУАЛЬНЫЕ ДАННЫЕ</div></header>
+<section class="hero"><h1>Торговая площадка NFT</h1><p class="sub">Создавай тестовые сделки, проверяй интерфейс и управляй демонстрационным балансом. Никакие реальные TON, Stars или NFT не перемещаются.</p></section>
+<section class="grid">
+ <div class="card"><div class="muted">Виртуальный баланс TON</div><div class="metric" id="ton">0.00</div></div>
+ <div class="card"><div class="muted">Виртуальные Stars</div><div class="metric" id="stars">0</div></div>
+ <div class="card"><div class="muted">Тестовые сделки</div><div class="metric" id="count">0</div></div>
+</section>
+<section class="layout">
+ <div class="panel"><h2>⚙️ Демо-админка</h2>
+  <label>Добавить виртуальные TON</label><input id="addTon" type="number" min="0" step=".01" placeholder="Например, 100">
+  <label>Добавить виртуальные Stars</label><input id="addStars" type="number" min="0" step="1" placeholder="Например, 500">
+  <button onclick="addBalance()">Начислить демо-баланс</button>
+  <div class="notice">Админка изменяет только цифры в этом демонстрационном интерфейсе. Это не реальные средства и их нельзя вывести или потратить.</div>
+ </div>
+ <div class="panel"><h2>＋ Создать тестовую сделку</h2>
+  <label>Название NFT</label><input id="nft" maxlength="60" placeholder="Например, Telegram Gift">
+  <label>Ссылка на NFT (для отображения)</label><input id="url" type="url" placeholder="https://...">
+  <label>Что предлагается</label><select id="offer"><option>Обмен без доплаты</option><option>Виртуальные TON</option><option>Виртуальные Stars</option></select>
+  <button onclick="createTrade()">Создать тестовую сделку</button><div id="toast"></div>
+ </div>
+</section>
+<section class="panel" style="margin-top:14px"><h2>📋 Тестовые сделки</h2><div id="trades" class="muted">Пока сделок нет.</div></section>
+<footer>Учебный макет. Не подключает кошелёк Telegram и не запрашивает seed-фразы или пароли.</footer>
+</main>
+<script>
+let ton=0,stars=0,trades=[];
+function render(){document.getElementById('ton').textContent=ton.toFixed(2);document.getElementById('stars').textContent=stars;document.getElementById('count').textContent=trades.length;
+ const box=document.getElementById('trades');box.innerHTML='';
+ if(!trades.length){box.textContent='Пока сделок нет.';box.className='muted';return}
+ box.className='';
+ trades.forEach((t,i)=>{let row=document.createElement('div');row.className='trade';let left=document.createElement('div');let name=document.createElement('strong');name.textContent=t.name;let detail=document.createElement('div');detail.className='muted';detail.textContent=t.offer+' • '+t.url;left.append(name,detail);let pill=document.createElement('span');pill.className='pill';pill.textContent='ДЕМО';row.append(left,pill);box.append(row);});
+}
+function addBalance(){let a=Number(document.getElementById('addTon').value),b=Number(document.getElementById('addStars').value);if(a<0||b<0||!Number.isFinite(a)||!Number.isFinite(b)){alert('Введи корректные неотрицательные числа.');return}ton+=a;stars+=Math.floor(b);document.getElementById('addTon').value='';document.getElementById('addStars').value='';render()}
+function createTrade(){let name=document.getElementById('nft').value.trim(),url=document.getElementById('url').value.trim(),offer=document.getElementById('offer').value;if(!name){document.getElementById('toast').textContent='Укажи название NFT.';return}if(url&&!/^https?:\/\//i.test(url)){document.getElementById('toast').textContent='Ссылка должна начинаться с https:// или http://';return}trades.unshift({name,url:url||'ссылка не указана',offer});document.getElementById('nft').value='';document.getElementById('url').value='';document.getElementById('toast').textContent='Тестовая сделка создана.';render()}
+render();
+// Telegram Mini App integration: safe UI setup only; no wallet or asset transfers.
+if (window.Telegram && window.Telegram.WebApp) {
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  try { tg.setHeaderColor('#080d18'); tg.setBackgroundColor('#080d18'); } catch(e) {}
+}
+</script></body></html>
