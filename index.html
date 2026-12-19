@@ -50,7 +50,7 @@ footer{color:#71839f;text-align:center;font-size:12px;margin-top:24px}
   <button onclick="createTrade()">Создать тестовую сделку</button><div id="toast"></div>
  </div>
 </section>
-<section class="panel" style="margin-top:14px"><h2>📋 Тестовые сделки</h2><div id="trades" class="muted">Пока сделок нет.</div></section>
+<section class="panel" style="margin-top:14px"><h2>📋 Сделки</h2><p class="muted">Демо-сделки видны только в этом браузере. Для общих ссылок между разными пользователями понадобится сервер.</p><div id="trades" class="muted">Пока сделок нет.</div></section>
 <footer>Учебный макет. Не подключает кошелёк Telegram и не запрашивает seed-фразы или пароли.</footer>
 </main>
 <script>
@@ -59,10 +59,10 @@ function render(){document.getElementById('ton').textContent=ton.toFixed(2);docu
  const box=document.getElementById('trades');box.innerHTML='';
  if(!trades.length){box.textContent='Пока сделок нет.';box.className='muted';return}
  box.className='';
- trades.forEach((t,i)=>{let row=document.createElement('div');row.className='trade';let left=document.createElement('div');let name=document.createElement('strong');name.textContent=t.name;let detail=document.createElement('div');detail.className='muted';detail.textContent=t.offer+' • '+t.url;left.append(name,detail);let pill=document.createElement('span');pill.className='pill';pill.textContent='ДЕМО';row.append(left,pill);box.append(row);});
+ trades.forEach((t,i)=>{let row=document.createElement('div');row.className='trade';let left=document.createElement('div');let name=document.createElement('strong');name.textContent=t.name;let detail=document.createElement('div');detail.className='muted';detail.textContent=t.id+' • '+t.offer+' • '+t.url;left.append(name,detail);let pill=document.createElement('span');pill.className='pill';pill.textContent='ДЕМО';row.append(left,pill);box.append(row);});
 }
 function addBalance(){let a=Number(document.getElementById('addTon').value),b=Number(document.getElementById('addStars').value);if(a<0||b<0||!Number.isFinite(a)||!Number.isFinite(b)){alert('Введи корректные неотрицательные числа.');return}ton+=a;stars+=Math.floor(b);document.getElementById('addTon').value='';document.getElementById('addStars').value='';render()}
-function createTrade(){let name=document.getElementById('nft').value.trim(),url=document.getElementById('url').value.trim(),offer=document.getElementById('offer').value;if(!name){document.getElementById('toast').textContent='Укажи название NFT.';return}if(url&&!/^https?:\/\//i.test(url)){document.getElementById('toast').textContent='Ссылка должна начинаться с https:// или http://';return}trades.unshift({name,url:url||'ссылка не указана',offer});document.getElementById('nft').value='';document.getElementById('url').value='';document.getElementById('toast').textContent='Тестовая сделка создана.';render()}
+function createTrade(){let name=document.getElementById('nft').value.trim(),url=document.getElementById('url').value.trim(),offer=document.getElementById('offer').value;if(!name){document.getElementById('toast').textContent='Укажи название NFT.';return}if(url&&!/^https?:\/\//i.test(url)){document.getElementById('toast').textContent='Ссылка должна начинаться с https:// или http://';return}const id='DEMO-'+Math.random().toString(36).slice(2,8).toUpperCase();trades.unshift({id,name,url:url||'ссылка не указана',offer});document.getElementById('nft').value='';document.getElementById('url').value='';document.getElementById('toast').textContent='Тестовая сделка создана: '+id+'. Это локальный демо-код, не рабочая ссылка для других устройств.';render()}
 render();
 // Telegram Mini App integration: safe UI setup only; no wallet or asset transfers.
 if (window.Telegram && window.Telegram.WebApp) {
